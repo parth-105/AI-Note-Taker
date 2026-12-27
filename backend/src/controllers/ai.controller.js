@@ -1,28 +1,31 @@
-﻿const config = require('../config');
+const { z } = require('zod');
+const config = require('../config');
 const { asyncHandler } = require('../utils/asyncHandler');
 const { ApiError } = require('../middleware/errorHandler');
-const { retrieveEvidence, generateAnswer, effectiveObsType } = require('../services/answerService');
+const { ensureLectureAccess } = require('../utils/lectureAccess');
+const { effectiveObsType } = require('../utils/observationType');
+const { retrieveEvidence, generateAnswer } = require('../services/answerService');
+
+const querySchema = z.object({
+  lectureId: z.string().trim().min(1, 'lectureId is required'),
+  question: z.string().trim().min(1, 'question is required').max(500),
+});
 
 exports.query = asyncHandler(async (req, res) => {
-  if (process.env.AI_ENABLED !== undefined) {
-    config.aiEnabled = process.env.AI_ENABLED === 'true';
-  }
-
   if (!config.aiEnabled) {
     throw new ApiError(503, 'AI is disabled. Set AI_ENABLED=true to use RAG answers.');
   }
 
-  const { lectureId, question } = req.body || {};
-  if (!lectureId) throw new ApiError(400, 'lectureId is required');
-  if (!question) throw new ApiError(400, 'question is required');
+  const { lectureId, question } = querySchema.parse(req.body || {});
+  await ensureLectureAccess(lectureId, req.user);
 
   const evidence = await retrieveEvidence(lectureId, question);
   const generated = await generateAnswer(question, evidence, {
-    enabled: config.aiEnabled && process.env.LLM_ENABLED !== 'false',
-    preferCloud: process.env.LLM_PROVIDER === 'cloud',
+    enabled: config.aiEnabled && config.llmEnabled,
+    preferCloud: config.llmProvider === 'cloud' || config.llmProvider === 'groq',
     cloud: {
-      maxTokens: process.env.CLOUD_LLM_MAX_TOKENS,
-      temperature: process.env.CLOUD_LLM_TEMPERATURE,
+      maxTokens: config.groqMaxTokens,
+      temperature: config.groqTemperature,
     },
   });
 
@@ -44,7 +47,16 @@ exports.query = asyncHandler(async (req, res) => {
         elapsedSec: observation.elapsedSec,
         score,
       })),
+      materials: evidence.materials.map((chunk) => ({
+        materialId: chunk.materialId,
+        materialName: chunk.materialName,
+        format: chunk.format,
+        pageIndex: chunk.pageIndex,
+        text: chunk.text,
+        score: chunk.score,
+      })),
       observationCount: evidence.observationCount,
+      materialChunkCount: evidence.materialChunkCount,
       clusters: evidence.clusters,
       insights: evidence.insights,
     },

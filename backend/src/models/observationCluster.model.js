@@ -13,4 +13,4 @@ const clusterSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model('ObservationCluster', clusterSchema);
+module.exports = mongoose.models.ObservationCluster || mongoose.model('ObservationCluster', clusterSchema);

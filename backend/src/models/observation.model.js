@@ -1,4 +1,5 @@
 const mongoose = require('mongoose');
+const { effectiveObsType } = require('../utils/observationType');
 
 const observationSchema = new mongoose.Schema(
   {
@@ -12,11 +13,18 @@ const observationSchema = new mongoose.Schema(
     text: { type: String, trim: true, maxlength: 500, default: '' },
     image: {
       type: { type: String, default: '' },
+      mime: { type: String, default: '' },
       storage: { type: String, enum: ['', 'local', 'cloudinary'], default: '' },
       url: String,
       width: Number,
       height: Number,
       sizeBytes: Number,
+      ocrStatus: {
+        type: String,
+        enum: ['pending', 'done', 'skipped', 'unavailable', 'error'],
+        default: 'skipped',
+      },
+      ocrConfidence: { type: Number, min: 0, max: 100, default: null },
     },
     ocrText: { type: String, default: '' },
     classification: {
@@ -33,9 +41,9 @@ const observationSchema = new mongoose.Schema(
     embedding: { type: [Number], default: undefined, select: false },
     isDuplicate: { type: Boolean, default: false },
     duplicateOf: { type: mongoose.Types.ObjectId, ref: 'Observation', default: null },
-    clusterRef: { type: mongoose.Types.ObjectId, ref: 'ObservationCluster' },
+    clusterRef: { type: mongoose.Types.ObjectId, ref: 'ObservationCluster', default: null },
     source: { type: String, enum: ['app', 'simulator'], default: 'app' },
-    idempotencyKey: { type: String, index: true },
+    idempotencyKey: { type: String, trim: true, default: undefined },
   },
   { timestamps: true }
 );
@@ -43,16 +51,19 @@ const observationSchema = new mongoose.Schema(
 observationSchema.index({ lectureId: 1, elapsedSec: 1 });
 observationSchema.index({ lectureId: 1, studentId: 1 });
 observationSchema.index({ lectureId: 1, type: 1 });
+observationSchema.index(
+  { lectureId: 1, studentId: 1, idempotencyKey: 1 },
+  {
+    unique: true,
+    partialFilterExpression: { idempotencyKey: { $type: 'string' } },
+  }
+);
 
 observationSchema.virtual('effectiveType').get(function effectiveType() {
-  const classified = this.classification?.type;
-  if (classified === 'QUESTION' || classified === 'CONFUSION' || classified === 'IMPORTANT') {
-    return classified;
-  }
-  return this.type;
+  return effectiveObsType(this);
 });
 
 observationSchema.set('toJSON', { virtuals: true });
 observationSchema.set('toObject', { virtuals: true });
 
-module.exports = mongoose.model('Observation', observationSchema);
+module.exports = mongoose.models.Observation || mongoose.model('Observation', observationSchema);

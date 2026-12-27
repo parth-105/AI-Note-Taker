@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/cli_overlay_bg">
+
+    <com.github.chrisbanes.photoview.PhotoView
+        android:id="@+id/ivFullImage"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:contentDescription="Observation photo" />
+
+    <!-- Top Gradient Scrim + Close -->
+    <FrameLayout
+        android:id="@+id/topScrim"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="top"
+        android:background="@drawable/bg_scrim_top"
+        android:padding="14dp">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_gravity="start|center_vertical"
+            android:text="Pinch or double-tap to zoom"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="@color/cli_overlay_fg" />
+
+        <com.google.android.material.button.MaterialButton
+            android:id="@+id/btnClose"
+            style="@style/Widget.Material3Expressive.Button.IconButton.Tonal"
+            android:layout_width="@dimen/cli_touch_min"
+            android:layout_height="@dimen/cli_touch_min"
+            android:layout_gravity="end|center_vertical"
+            android:backgroundTint="@color/cli_scrim_dark"
+            android:contentDescription="@string/close"
+            app:icon="@drawable/ic_close"
+            app:iconTint="@color/cli_overlay_fg" />
+    </FrameLayout>
+
+    <!-- Bottom Gradient Scrim + Caption -->
+    <TextView
+        android:id="@+id/tvCaption"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_gravity="bottom"
+        android:background="@drawable/bg_scrim_bottom"
+        android:lineSpacingExtra="3dp"
+        android:paddingStart="20dp"
+        android:paddingTop="32dp"
+        android:paddingEnd="20dp"
+        android:paddingBottom="20dp"
+        android:textAppearance="?attr/textAppearanceBodyMedium"
+        android:textColor="@color/cli_overlay_fg" />
+</FrameLayout>

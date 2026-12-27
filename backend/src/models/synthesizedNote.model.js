@@ -28,4 +28,4 @@ const synthesizedNoteSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model('SynthesizedNote', synthesizedNoteSchema);
+module.exports = mongoose.models.SynthesizedNote || mongoose.model('SynthesizedNote', synthesizedNoteSchema);

@@ -14,6 +14,9 @@ coverage/
 *.apk
 *.aab
 tests/.tmp/
+eng.traineddata
+custom_export.txt
+project_code_export.txt
 AGENTS.md
 CLAUDE.md
 TASK_FOR_CLAUDE.md

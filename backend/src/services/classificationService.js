@@ -1,26 +1,28 @@
 const CONFUSION_PATTERNS = [
   /\bdon'?t understand\b/i,
-  /\bdoes'?nt understand\b/i,
+  /\b(?:doesn'?t|does not|don'?t|do not|didn'?t|did not)\s+understand\b/i,
   /\bnot understanding\b/i,
   /\bconfused\b/i,
   /\bconfusing\b/i,
   /\bunclear\b/i,
   /\bnot clear\b/i,
   /\blost\b/i,
-  /\bdoubtn'?t\b/i,
   /\bdoubts?\b/i,
   /\bexplain again\b/i,
   /\bcan you explain\b/i,
   /\bcould you explain\b/i,
   /\bnot following\b/i,
+  /\bcan'?t follow\b/i,
+  /\bcannot follow\b/i,
   /\bhard to follow\b/i,
   /\bdifficult to follow\b/i,
+  /\bmakes no sense\b/i,
   /\bstruggl(?:e|ing)\b/i,
 ];
 
 const QUESTION_PATTERNS = [
   /^\s*(what|why|how|when|where|who|which|can|could|should|is|are|does|do)\b/i,
-  /\?$/,
+  /\?/,
 ];
 
 const IMPORTANT_PATTERNS = [
@@ -69,15 +71,6 @@ function classifyText(text = '', ocrText = '') {
   return { type: 'NEUTRAL', confidence: 0.8, matchedTerms: [] };
 }
 
-function effectiveType(observation) {
-  const classified = observation?.classification?.type;
-  if (classified === 'QUESTION' || classified === 'CONFUSION' || classified === 'IMPORTANT') {
-    return classified;
-  }
-  return observation?.type || 'NEUTRAL';
-}
-
 module.exports = {
   classifyText,
-  effectiveType,
 };

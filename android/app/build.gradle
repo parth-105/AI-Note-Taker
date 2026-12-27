@@ -1,0 +1,118 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.lecturepulse.app'
+    compileSdk 35
+
+    defaultConfig {
+        applicationId "com.lecturepulse.app"
+        minSdk 23
+        targetSdk 35
+        versionCode 1
+        versionName "1.0.0"
+
+        testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
+        buildConfigField "String", "API_BASE_URL", "\"http://10.0.2.2:4000/\""
+        vectorDrawables {
+            useSupportLibrary = true
+        }
+    }
+
+    buildTypes {
+        debug {
+            buildConfigField "String", "API_BASE_URL", "\"http://10.0.2.2:4000/\""
+            buildConfigField "boolean", "ALLOW_SERVER_OVERRIDE", "true"
+        }
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            buildConfigField "String", "API_BASE_URL", "\"https://api.lecturepulse.example.com/\""
+            buildConfigField "boolean", "ALLOW_SERVER_OVERRIDE", "false"
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    buildFeatures {
+        viewBinding true
+        buildConfig true
+    }
+
+    testOptions {
+        unitTests.returnDefaultValues = true
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+        warningsAsErrors false
+    }
+}
+
+dependencies {
+    // Material 3 Expressive & AndroidX Views (Pure Java)
+    implementation 'com.google.android.material:material:1.14.0'
+    implementation 'androidx.appcompat:appcompat:1.7.1'
+    implementation 'androidx.core:core:1.16.0'
+    implementation 'androidx.activity:activity:1.10.1'
+    implementation 'androidx.fragment:fragment:1.8.6'
+    implementation 'androidx.constraintlayout:constraintlayout:2.2.1'
+    implementation 'androidx.recyclerview:recyclerview:1.4.0'
+    implementation 'androidx.swiperefreshlayout:swiperefreshlayout:1.1.0'
+    implementation 'androidx.dynamicanimation:dynamicanimation:1.0.0'
+    implementation 'androidx.viewpager2:viewpager2:1.1.0'
+
+    // Navigation & Lifecycle (ViewModel + LiveData)
+    implementation 'androidx.navigation:navigation-fragment:2.8.9'
+    implementation 'androidx.navigation:navigation-ui:2.8.9'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-livedata:2.8.7'
+    implementation 'androidx.lifecycle:lifecycle-runtime:2.8.7'
+
+    // Networking (Retrofit 2 + OkHttp 4 + Gson)
+    implementation 'com.squareup.retrofit2:retrofit:2.11.0'
+    implementation 'com.squareup.retrofit2:converter-gson:2.11.0'
+    implementation 'com.squareup.okhttp3:okhttp:4.12.0'
+    implementation 'com.squareup.okhttp3:logging-interceptor:4.12.0'
+    implementation 'com.google.code.gson:gson:2.11.0'
+
+    // Socket.IO (compatible with server v4.8.3; exclude org.json to prevent Android duplicate classes)
+    implementation('io.socket:socket.io-client:2.1.2') {
+        exclude group: 'org.json', module: 'json'
+    }
+
+    // Security (Google Tink AEAD + Android Keystore — replaces deprecated EncryptedSharedPreferences)
+    implementation 'com.google.crypto.tink:tink-android:1.24.0'
+
+    // Authenticated Image Loading (Glide 4 + OkHttp 4 integration)
+    implementation 'com.github.bumptech.glide:glide:4.16.0'
+    implementation 'com.github.bumptech.glide:okhttp3-integration:4.16.0'
+    annotationProcessor 'com.github.bumptech.glide:compiler:4.16.0'
+
+    // Shimmer Skeleton Loaders
+    implementation 'com.facebook.shimmer:shimmer:0.5.0'
+
+    // Markdown Rendering (Collective Notes & AI Answers)
+    implementation 'io.noties.markwon:core:4.6.2'
+    implementation 'io.noties.markwon:ext-tables:4.6.2'
+
+    // UI/UX Polish Libraries (Pure Java + XML Views)
+    implementation 'androidx.core:core-splashscreen:1.2.0'
+    implementation 'com.google.android.flexbox:flexbox:3.0.0'
+    implementation 'com.google.zxing:core:3.5.4'
+    implementation('com.journeyapps:zxing-android-embedded:4.3.0') {
+        transitive = false
+    }
+    implementation 'com.github.chrisbanes:PhotoView:2.3.0'
+
+    // Unit Testing
+    testImplementation 'junit:junit:4.13.2'
+    testImplementation 'org.mockito:mockito-core:5.14.2'
+    testImplementation 'com.squareup.okhttp3:mockwebserver:4.12.0'
+}

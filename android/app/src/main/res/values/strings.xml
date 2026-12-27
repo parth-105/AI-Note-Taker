@@ -1,0 +1,120 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">LecturePulse</string>
+    <string name="app_subtitle">Collective Lecture Intelligence</string>
+
+    <!-- Evidence-only policy wording -->
+    <string name="evidence_policy_title">Evidence-Only Policy</string>
+    <string name="evidence_policy_body">Signals reflect classroom activity, not assessed mastery. Notes do not prove understanding.</string>
+    <string name="evidence_understanding_badge">Not assessed</string>
+
+    <!-- Common -->
+    <string name="retry">Retry</string>
+    <string name="cancel">Cancel</string>
+    <string name="save">Save</string>
+    <string name="close">Close</string>
+    <string name="delete">Delete</string>
+    <string name="edit">Edit</string>
+    <string name="copied_code">Session code copied</string>
+    <string name="offline_title">No connection</string>
+    <string name="offline_body">Check your network or server URL in Settings, then try again.</string>
+
+    <!-- Auth -->
+    <string name="login_title">Welcome back</string>
+    <string name="login_subtitle">Sign in with your email and password to enter live lectures.</string>
+    <string name="register_title">Create account</string>
+    <string name="register_subtitle">Choose your classroom role to get started.</string>
+    <string name="role_student">Student</string>
+    <string name="role_faculty">Faculty</string>
+    <string name="role_student_desc">Join live sessions, capture signals, read collective notes, and ask AI.</string>
+    <string name="role_faculty_desc">Host lectures, track confusion spikes, upload slides, and synthesize notes.</string>
+    <string name="hint_full_name">Full name</string>
+    <string name="hint_email">Email address</string>
+    <string name="hint_password">Password</string>
+    <string name="hint_password_min">Password (min. 6 characters)</string>
+    <string name="action_sign_in">Sign in</string>
+    <string name="action_create_account">Create account</string>
+    <string name="action_go_register">Create an account</string>
+    <string name="prompt_new_here">New to LecturePulse?</string>
+    <string name="server_settings">Server Connection</string>
+    <string name="session_expired_banner">Your session expired. Please sign in again.</string>
+
+    <!-- Home & Join -->
+    <string name="student_hub_title">Student Hub</string>
+    <string name="student_hub_subtitle">Capture live classroom signals</string>
+    <string name="faculty_console_title">Faculty Console</string>
+    <string name="faculty_console_subtitle">Monitor live classroom pulse</string>
+    <string name="join_live_title">Join a Live Lecture</string>
+    <string name="join_live_subtitle">Enter the 4-character code from the projector or scan its QR code.</string>
+    <string name="action_join">Join</string>
+    <string name="action_scan_qr">Scan QR</string>
+    <string name="my_lectures">My Lectures</string>
+    <string name="new_lecture">New Lecture</string>
+    <string name="filter_all">All</string>
+    <string name="filter_active">Active</string>
+    <string name="filter_draft">Draft</string>
+    <string name="filter_ended">Ended</string>
+    <string name="filter_archived">Archived</string>
+
+    <!-- Signal categories (Title Case) -->
+    <string name="signal_confusion">Confusion</string>
+    <string name="signal_question">Question</string>
+    <string name="signal_important">Important</string>
+    <string name="signal_example">Example</string>
+    <string name="signal_note">Note</string>
+    <string name="hint_capture_observation">Capture a note, question, or confusion…</string>
+
+    <!-- Socket Status -->
+    <string name="socket_live">LIVE</string>
+    <string name="socket_connecting">SYNCING</string>
+    <string name="socket_reconnecting">RETRYING</string>
+    <string name="socket_offline">OFFLINE</string>
+
+    <!-- Tabs -->
+    <string name="tab_home">Home</string>
+    <string name="tab_settings">Settings</string>
+    <string name="tab_feed">Feed</string>
+    <string name="tab_materials">Slides</string>
+    <string name="tab_ai">Ask AI</string>
+    <string name="tab_notes">Notes</string>
+    <string name="tab_gaps">My Gaps</string>
+    <string name="tab_overview">Overview</string>
+    <string name="tab_clusters">Clusters</string>
+    <string name="tab_roster">Students</string>
+
+    <!-- Projector & Zoom -->
+    <string name="projector_eyebrow">JOIN ON LECTUREPULSE</string>
+    <string name="projector_scan_hint">Scan with the LecturePulse app or type the code</string>
+    <string name="projector_copy">Copy code</string>
+    <string name="projector_share">Share</string>
+    <string name="qr_invalid_code">QR code does not contain a valid 4-character LecturePulse code.</string>
+    <string name="camera_permission_needed">Camera permission is needed to scan QR codes. You can also type the code manually.</string>
+
+    <!-- Settings -->
+    <string name="settings_title">Settings</string>
+    <string name="settings_appearance">Appearance</string>
+    <string name="settings_preferences">Preferences</string>
+    <string name="settings_sound">Sound effects</string>
+    <string name="settings_sound_desc">Play subtle cues when joining or sending</string>
+    <string name="settings_haptics">Haptic feedback</string>
+    <string name="settings_haptics_desc">Gentle tactile response on taps and chips</string>
+    <string name="settings_sign_out">Sign out</string>
+    <string name="docling_title">Docling OCR Tunnel</string>
+    <string name="docling_subtitle">Update the Colab Cloudflare URL without redeploying the backend.</string>
+    <string name="docling_url_hint">https://xxxx.trycloudflare.com</string>
+    <string name="docling_not_configured">Not configured — using local PDF/PPTX/OCR fallback</string>
+    <string name="docling_set_url">Set URL</string>
+    <string name="docling_check">Check</string>
+    <string name="docling_clear">Clear</string>
+    <string name="docling_dialog_desc">Paste the fresh https:// Cloudflare tunnel URL printed by your Google Colab Docling server.</string>
+    <string name="docling_invalid_url">Enter a valid https:// URL (e.g. https://demo.trycloudflare.com).</string>
+    <string name="docling_save_check">Save &amp; check</string>
+    <string name="theme_system">System</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+
+    <!-- Loading labels -->
+    <string name="loading_ai_thinking">Searching lecture evidence &amp; slides…</string>
+    <string name="loading_notes_weaving">Weaving collective notes…</string>
+    <string name="lecture_ended_banner">This lecture has ended. Posting is now closed — notes and AI remain available.</string>
+</resources>

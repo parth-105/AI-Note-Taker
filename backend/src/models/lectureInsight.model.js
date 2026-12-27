@@ -19,4 +19,4 @@ const insightSchema = new mongoose.Schema(
   { timestamps: true }
 );
 
-module.exports = mongoose.model('LectureInsight', insightSchema);
+module.exports = mongoose.models.LectureInsight || mongoose.model('LectureInsight', insightSchema);

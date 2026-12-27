@@ -27,4 +27,4 @@ const lectureSchema = new mongoose.Schema(
 
 lectureSchema.index({ status: 1 });
 
-module.exports = mongoose.model('Lecture', lectureSchema);
+module.exports = mongoose.models.Lecture || mongoose.model('Lecture', lectureSchema);

@@ -1,34 +1,47 @@
 const Observation = require('../models/observation.model');
 const ObservationCluster = require('../models/observationCluster.model');
-const Lecture = require('../models/lecture.model');
-const Participant = require('../models/participant.model');
+const { ApiError } = require('../middleware/errorHandler');
 const { asyncHandler } = require('../utils/asyncHandler');
-const { effectiveObsType } = require('../services/clusterService');
+const { ensureLectureAccess } = require('../utils/lectureAccess');
+const { assertObjectId } = require('../utils/objectId');
+const { effectiveObsType } = require('../utils/observationType');
 
 function topicKey(value) {
   return String(value || '').toLowerCase().replace(/[^a-z0-9\s]/g, ' ').replace(/\s+/g, ' ').trim();
 }
 
-exports.gaps = asyncHandler(async (req, res) => {
-  const studentId = req.params.id === 'me' ? req.user.sub : req.params.id;
-  const lectureId = req.query.lectureId;
+function pushUnique(target, seen, value) {
+  const key = topicKey(value);
+  if (!key || seen.has(key)) return;
+  seen.add(key);
+  target.push(value);
+}
 
+exports.gaps = asyncHandler(async (req, res) => {
+  const rawStudentParam = req.params.id;
+  const studentId = rawStudentParam === 'me' ? req.user.sub : rawStudentParam;
+  assertObjectId(studentId, 'studentId');
+
+  const lectureId = req.query.lectureId;
   if (!lectureId) {
-    throw Object.assign(new Error('lectureId query parameter is required'), { status: 400 });
+    throw new ApiError(400, 'lectureId query parameter is required');
   }
 
-  const [lecture, clusters, myObservations] = await Promise.all([
-    Lecture.findById(lectureId),
-    ObservationCluster.find({ lectureId }).sort({ participantCount: -1 }).limit(20),
-    Observation.find({ lectureId, studentId }),
+  const { isOwner } = await ensureLectureAccess(lectureId, req.user);
+  const isSelf = String(studentId) === String(req.user.sub);
+  if (!isSelf && !isOwner) {
+    throw new ApiError(403, 'Forbidden: you cannot access another student\'s evidence profile');
+  }
+
+  const [clusters, myObservations] = await Promise.all([
+    ObservationCluster.find({ lectureId, participantCount: { $gte: 2 } })
+      .sort({ participantCount: -1 })
+      .limit(20),
+    Observation.find({ lectureId, studentId }).sort({ createdAt: 1 }),
   ]);
 
-  if (!lecture) {
-    throw Object.assign(new Error('Lecture not found'), { status: 404 });
-  }
-
   const contributedClusterIds = new Set(
-    myObservations.map((o) => String(o.clusterRef)).filter(Boolean)
+    myObservations.map((o) => String(o.clusterRef || '')).filter(Boolean)
   );
 
   const gaps = clusters
@@ -37,6 +50,7 @@ exports.gaps = asyncHandler(async (req, res) => {
       clusterId: c._id,
       label: c.label,
       participantCount: c.participantCount,
+      priority: c.participantCount >= 3 ? 'high' : 'medium',
       reason: 'High-participant cluster you did not contribute to',
     }));
 
@@ -45,17 +59,22 @@ exports.gaps = asyncHandler(async (req, res) => {
   const topicsQuestioned = [];
   const topicsReportedConfusing = [];
 
+  const seenCovered = new Set();
+  const seenImportant = new Set();
+  const seenQuestioned = new Set();
+  const seenConfusing = new Set();
+
   for (const observation of myObservations) {
-    const labelSource = observation.text || observation.ocrText || effectiveObsType(observation);
-    const label = topicKey(labelSource);
-    if (!label) continue;
+    if (observation.isDuplicate) continue;
+    const rawText = String(observation.text || observation.ocrText || '').trim();
+    if (!rawText) continue;
 
     const type = effectiveObsType(observation);
-    if (type === 'IMPORTANT') topicsMarkedImportant.push(labelSource);
-    if (type === 'QUESTION') topicsQuestioned.push(labelSource);
-    if (type === 'CONFUSION') topicsReportedConfusing.push(labelSource);
+    if (type === 'IMPORTANT') pushUnique(topicsMarkedImportant, seenImportant, rawText);
+    if (type === 'QUESTION') pushUnique(topicsQuestioned, seenQuestioned, rawText);
+    if (type === 'CONFUSION') pushUnique(topicsReportedConfusing, seenConfusing, rawText);
     if (['IMPORTANT', 'QUESTION', 'CONFUSION', 'EXAMPLE', 'NOTE'].includes(type)) {
-      topicsCovered.push(labelSource);
+      pushUnique(topicsCovered, seenCovered, rawText);
     }
   }
 

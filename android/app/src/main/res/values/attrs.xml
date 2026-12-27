@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Semantic Classroom Signal Colors (Light & Dark aware via theme) -->
+    <attr name="cliColorImportant" format="color" />
+    <attr name="cliColorImportantContainer" format="color" />
+    <attr name="cliColorQuestion" format="color" />
+    <attr name="cliColorQuestionContainer" format="color" />
+    <attr name="cliColorConfusion" format="color" />
+    <attr name="cliColorConfusionContainer" format="color" />
+    <attr name="cliColorExample" format="color" />
+    <attr name="cliColorExampleContainer" format="color" />
+    <attr name="cliColorNote" format="color" />
+    <attr name="cliColorNoteContainer" format="color" />
+    <attr name="cliColorLive" format="color" />
+    <attr name="cliColorLiveContainer" format="color" />
+    <attr name="cliColorShimmerBase" format="color" />
+    <attr name="cliColorShimmerHighlight" format="color" />
+    <attr name="cliColorHeroStart" format="color" />
+    <attr name="cliColorHeroEnd" format="color" />
+    <attr name="cliColorOnHero" format="color" />
+    <attr name="cliColorOnHeroMuted" format="color" />
+    <attr name="cliColorHeroChipBg" format="color" />
+    <attr name="cliColorPdf" format="color" />
+    <attr name="cliColorPdfContainer" format="color" />
+    <attr name="cliColorPptx" format="color" />
+    <attr name="cliColorPptxContainer" format="color" />
+</resources>

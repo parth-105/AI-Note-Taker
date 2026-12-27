@@ -2,30 +2,34 @@ const Observation = require('../models/observation.model');
 const Lecture = require('../models/lecture.model');
 const LectureMaterial = require('../models/lectureMaterial.model');
 const SynthesizedNote = require('../models/synthesizedNote.model');
-const { syncObservationClusters, effectiveObsType } = require('./clusterService');
-const { generateAnswer } = require('./answerService');
+const config = require('../config');
+const { ApiError } = require('../middleware/errorHandler');
+const { syncObservationClusters } = require('./clusterService');
+const { generateAnswer, buildMaterialChunks } = require('./answerService');
 const { tokenize } = require('./tfidf');
+const { effectiveObsType, observationText } = require('../utils/observationType');
+const { withLectureLock } = require('../utils/lectureLock');
 
-function observationContent(observation) {
-  return `${observation.text || ''} ${observation.ocrText || ''}`.trim();
+function stripLeadingHeading(line) {
+  return String(line || '').replace(/^\s*#{1,6}\s+/, '').trim();
 }
 
 function cleanEvidenceText(text, maxLength = 220) {
-  const value = String(text || '').replace(/\s+/g, ' ').trim();
+  const value = stripLeadingHeading(String(text || '').replace(/\s+/g, ' ').trim());
   return value.length > maxLength ? `${value.slice(0, maxLength - 1)}...` : value;
 }
 
-function uniqueByContent(values) {
+function uniqueByContent(values, maxItems = 8) {
   const set = new Set();
   const result = [];
   for (const value of values) {
-    const key = value.toLowerCase().replace(/\s+/g, ' ').trim();
+    const key = String(value || '').toLowerCase().replace(/\s+/g, ' ').trim();
     if (key && !set.has(key)) {
       set.add(key);
       result.push(cleanEvidenceText(value, 180));
     }
   }
-  return result.slice(0, 8);
+  return result.slice(0, maxItems);
 }
 
 function extractTopicsFromText(value) {
@@ -34,38 +38,46 @@ function extractTopicsFromText(value) {
     .slice(0, 8);
 }
 
+function extractMaterialHeadings(materials) {
+  const headings = [];
+  for (const material of materials) {
+    if (material?.extraction?.status !== 'done') continue;
+    for (const page of material.extraction.pages || []) {
+      const firstLine = String(page?.text || '')
+        .split(/\r?\n/)
+        .map((line) => stripLeadingHeading(line))
+        .find((line) => line.length >= 3);
+      if (firstLine) {
+        headings.push(`${material.originalName || 'Material'} (p.${page.index}): ${cleanEvidenceText(firstLine, 120)}`);
+      }
+    }
+  }
+  return headings;
+}
+
 async function buildCollectiveNote(lectureId, options = {}) {
   const lecture = await Lecture.findById(lectureId);
   if (!lecture) {
-    throw Object.assign(new Error('Lecture not found'), { status: 404 });
+    throw new ApiError(404, 'Lecture not found');
   }
 
-  const observations = await Observation.find({
-    lectureId,
-    isDuplicate: { $ne: true },
-    $or: [
-      { text: { $ne: '' } },
-      { ocrText: { $ne: '' } },
-    ],
-  }).sort({ createdAt: 1 });
+  const [clusters, clusteredObservations, materials] = await withLectureLock(lectureId, async () => {
+    const syncedClusters = await syncObservationClusters(lectureId);
+    const [obs, mats] = await Promise.all([
+      Observation.find({
+        lectureId,
+        isDuplicate: { $ne: true },
+        $or: [
+          { text: { $ne: '' } },
+          { ocrText: { $ne: '' } },
+        ],
+      }).sort({ createdAt: 1 }),
+      LectureMaterial.find({ lectureId }).sort({ createdAt: -1 }),
+    ]);
+    return [syncedClusters, obs, mats];
+  });
 
-  const clusters = await syncObservationClusters(lectureId);
-
-  // Refetch because syncObservationClusters updates clusterRef directly in Mongo.
-  const clusteredObservations = await Observation.find({
-    lectureId,
-    isDuplicate: { $ne: true },
-    $or: [
-      { text: { $ne: '' } },
-      { ocrText: { $ne: '' } },
-    ],
-  }).sort({ createdAt: 1 });
-
-  const [materials] = await Promise.all([
-    LectureMaterial.find({ lectureId }),
-  ]);
-
-  // Always use evidence language. We do not claim student understanding.
+  // Always use evidence language. Notes do not prove student understanding.
   const importantPoints = [];
   const commonQuestions = [];
   const confusionPoints = [];
@@ -93,46 +105,53 @@ async function buildCollectiveNote(lectureId, options = {}) {
       );
     }
 
-    if (questionItems.length >= 3 || questionParticipants >= 3) {
-      commonQuestions.push(`${label} was asked independently by multiple students.`);
+    if (questionParticipants >= 3) {
+      commonQuestions.push(`${label} was asked independently by ${questionParticipants} students.`);
     } else if (questionItems.length) {
       optionalNotes.push(`A question about ${label} appeared in the lecture evidence.`);
     }
 
-    if (confusionItems.length >= 5 || confusionParticipants >= 5) {
-      confusionPoints.push(`Several students reported confusion around ${label}.`);
+    if (confusionParticipants >= 5) {
+      confusionPoints.push(`Several students reported confusion around ${label} (${confusionParticipants} students).`);
     } else if (confusionItems.length) {
       optionalNotes.push(`Confusion evidence appeared around ${label}.`);
     }
   }
 
+  const materialHeadings = extractMaterialHeadings(materials);
+  const materialChunks = buildMaterialChunks(materials).slice(0, 6);
+
   const coveredTopics = uniqueByContent([
     ...clusters.map((cluster) => cluster.label),
-    ...clusteredObservations.map((observation) => observationContent(observation)),
+    ...materialHeadings,
+    ...clusteredObservations.map((observation) => observationText(observation)),
     ...extractTopicsFromText(lecture.topic || ''),
     ...extractTopicsFromText(lecture.subject || ''),
-  ]);
+  ], 12);
 
   const question = options.question
-    || 'What important topics, questions, and confusion points appear in the collective student notes?';
+    || 'What important topics, questions, and confusion points appear in the collective student notes and lecture materials?';
 
   const evidenceForLlm = {
     observations: clusteredObservations.slice(0, 15).map((observation) => ({
       observation,
       score: 1,
     })),
+    materials: materialChunks.map((chunk) => ({ ...chunk, score: 1 })),
     observationCount: clusteredObservations.length,
+    materialChunkCount: materialChunks.length,
     clusters,
     insights: [],
   };
 
   const generated = await generateAnswer(question, evidenceForLlm, {
-    enabled: process.env.AI_ENABLED !== 'false'
-      && process.env.NOTE_SYNTHESIS_ENABLED !== 'false',
-    preferCloud: process.env.LLM_PROVIDER === 'cloud',
+    task: 'note-synthesis',
+    enabled: config.aiEnabled && config.llmEnabled && config.noteSynthesisEnabled,
+    preferCloud: config.llmProvider === 'cloud' || config.llmProvider === 'groq',
     cloud: {
-      maxTokens: 500,
-      temperature: 0.2,
+      maxTokens: options.maxTokens || config.groqMaxTokens,
+      temperature: config.groqTemperature,
+      mode: 'synthesis',
     },
     maxTokens: options.maxTokens || 320,
   });

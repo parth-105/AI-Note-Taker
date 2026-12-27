@@ -12,4 +12,4 @@ const participantSchema = new mongoose.Schema(
 
 participantSchema.index({ lectureId: 1, studentId: 1 }, { unique: true });
 
-module.exports = mongoose.model('Participant', participantSchema);
+module.exports = mongoose.models.Participant || mongoose.model('Participant', participantSchema);

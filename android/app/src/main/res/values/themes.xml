@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Base.Theme.LecturePulse" parent="Theme.Material3Expressive.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/cli_primary</item>
+        <item name="colorOnPrimary">@color/cli_on_primary</item>
+        <item name="colorPrimaryContainer">@color/cli_primary_container</item>
+        <item name="colorOnPrimaryContainer">@color/cli_on_primary_container</item>
+
+        <item name="colorSecondary">@color/cli_secondary</item>
+        <item name="colorOnSecondary">@color/cli_on_secondary</item>
+        <item name="colorSecondaryContainer">@color/cli_secondary_container</item>
+        <item name="colorOnSecondaryContainer">@color/cli_on_secondary_container</item>
+
+        <item name="colorSurface">@color/cli_surface</item>
+        <item name="android:colorBackground">@color/cli_surface</item>
+        <item name="colorSurfaceContainerLowest">@color/cli_surface_container_lowest</item>
+        <item name="colorSurfaceContainerLow">@color/cli_surface_container_low</item>
+        <item name="colorSurfaceContainer">@color/cli_surface_container</item>
+        <item name="colorSurfaceContainerHigh">@color/cli_surface_container_high</item>
+        <item name="colorSurfaceContainerHighest">@color/cli_surface_container_highest</item>
+
+        <item name="colorOnSurface">@color/cli_on_surface</item>
+        <item name="colorOnSurfaceVariant">@color/cli_on_surface_variant</item>
+        <item name="colorOutline">@color/cli_outline</item>
+        <item name="colorOutlineVariant">@color/cli_outline_variant</item>
+
+        <item name="colorError">@color/cli_error</item>
+        <item name="colorOnError">@color/cli_on_error</item>
+        <item name="colorErrorContainer">@color/cli_error_container</item>
+        <item name="colorOnErrorContainer">@color/cli_on_error_container</item>
+
+        <!-- Custom Semantic Attributes -->
+        <item name="cliColorImportant">@color/cli_important</item>
+        <item name="cliColorImportantContainer">@color/cli_important_container</item>
+        <item name="cliColorQuestion">@color/cli_question</item>
+        <item name="cliColorQuestionContainer">@color/cli_question_container</item>
+        <item name="cliColorConfusion">@color/cli_confusion</item>
+        <item name="cliColorConfusionContainer">@color/cli_confusion_container</item>
+        <item name="cliColorExample">@color/cli_example</item>
+        <item name="cliColorExampleContainer">@color/cli_example_container</item>
+        <item name="cliColorNote">@color/cli_note</item>
+        <item name="cliColorNoteContainer">@color/cli_note_container</item>
+        <item name="cliColorLive">@color/cli_live</item>
+        <item name="cliColorLiveContainer">@color/cli_live_container</item>
+        <item name="cliColorShimmerBase">@color/cli_shimmer_base</item>
+        <item name="cliColorShimmerHighlight">@color/cli_shimmer_highlight</item>
+        <item name="cliColorHeroStart">@color/cli_hero_start</item>
+        <item name="cliColorHeroEnd">@color/cli_hero_end</item>
+        <item name="cliColorOnHero">@color/cli_on_hero</item>
+        <item name="cliColorOnHeroMuted">@color/cli_on_hero_muted</item>
+        <item name="cliColorHeroChipBg">@color/cli_hero_chip_bg</item>
+        <item name="cliColorPdf">@color/cli_pdf</item>
+        <item name="cliColorPdfContainer">@color/cli_pdf_container</item>
+        <item name="cliColorPptx">@color/cli_pptx</item>
+        <item name="cliColorPptxContainer">@color/cli_pptx_container</item>
+
+        <!-- Editorial Typography -->
+        <item name="android:fontFamily">@font/font_body</item>
+        <item name="fontFamily">@font/font_body</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.LecturePulse.DisplaySmall</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.LecturePulse.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.LecturePulse.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.LecturePulse.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.LecturePulse.TitleMedium</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.LecturePulse.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.LecturePulse.BodyMedium</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.LecturePulse.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.LecturePulse.LabelMedium</item>
+
+        <!-- Window Bars -->
+        <item name="android:statusBarColor">@color/cli_surface</item>
+        <item name="android:navigationBarColor">@color/cli_surface_container_lowest</item>
+        <item name="android:windowLightStatusBar">true</item>
+    </style>
+
+    <style name="Theme.LecturePulse" parent="Base.Theme.LecturePulse" />
+
+    <style name="Theme.LecturePulse.Splash" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/cli_surface</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_launcher_foreground_mark</item>
+        <item name="postSplashScreenTheme">@style/Theme.LecturePulse</item>
+    </style>
+
+    <style name="Theme.LecturePulse.DarkOverlay" parent="Theme.Material3Expressive.Dark.NoActionBar">
+        <item name="android:statusBarColor">@color/cli_overlay_bg</item>
+        <item name="android:navigationBarColor">@color/cli_overlay_bg</item>
+        <item name="android:windowBackground">@color/cli_overlay_bg</item>
+        <item name="colorSurface">@color/cli_overlay_bg</item>
+        <item name="colorOnSurface">@color/cli_overlay_fg</item>
+    </style>
+
+    <!-- Editorial Typography Styles -->
+    <style name="TextAppearance.LecturePulse.DisplaySmall" parent="TextAppearance.Material3.DisplaySmall">
+        <item name="fontFamily">@font/font_heading</item>
+        <item name="android:fontFamily">@font/font_heading</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.02</item>
+    </style>
+
+    <style name="TextAppearance.LecturePulse.HeadlineMedium" parent="TextAppearance.Material3.HeadlineMedium">
+        <item name="fontFamily">@font/font_heading</item>
+        <item name="android:fontFamily">@font/font_heading</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.015</item>
+    </style>
+
+    <style name="TextAppearance.LecturePulse.HeadlineSmall" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/font_heading</item>
+        <item name="android:fontFamily">@font/font_heading</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">-0.01</item>
+    </style>
+
+    <style name="TextAppearance.LecturePulse.TitleLarge" parent="TextAppearance.Material3.TitleLarge">
+        <item name="fontFamily">@font/font_heading</item>
+        <item name="android:fontFamily">@font/font_heading</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.LecturePulse.TitleMedium" parent="TextAppearance.Material3.TitleMedium">
+        <item name="fontFamily">@font/font_heading</item>
+        <item name="android:fontFamily">@font/font_heading</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.LecturePulse.BodyLarge" parent="TextAppearance.Material3.BodyLarge">
+        <item name="fontFamily">@font/font_body</item>
+        <item name="android:fontFamily">@font/font_body</item>
+    </style>
+
+    <style name="TextAppearance.LecturePulse.BodyMedium" parent="TextAppearance.Material3.BodyMedium">
+        <item name="fontFamily">@font/font_body</item>
+        <item name="android:fontFamily">@font/font_body</item>
+    </style>
+
+    <style name="TextAppearance.LecturePulse.LabelLarge" parent="TextAppearance.Material3.LabelLarge">
+        <item name="fontFamily">@font/font_body</item>
+        <item name="android:fontFamily">@font/font_body</item>
+        <item name="android:textStyle">bold</item>
+    </style>
+
+    <style name="TextAppearance.LecturePulse.LabelMedium" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/font_body</item>
+        <item name="android:fontFamily">@font/font_body</item>
+    </style>
+
+    <style name="TextAppearance.LecturePulse.Mono" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/font_mono</item>
+        <item name="android:fontFamily">@font/font_mono</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+        <item name="android:letterSpacing">0.04</item>
+    </style>
+
+    <style name="TextAppearance.LecturePulse.MonoCode" parent="TextAppearance.Material3.HeadlineSmall">
+        <item name="fontFamily">@font/font_mono</item>
+        <item name="android:fontFamily">@font/font_mono</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:fontFeatureSettings">tnum</item>
+    </style>
+
+    <!-- Reusable Surface Card -->
+    <style name="Widget.LecturePulse.Card" parent="Widget.Material3.CardView.Outlined">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLowest</item>
+        <item name="cardCornerRadius">@dimen/cli_card_radius</item>
+        <item name="cardElevation">0dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="strokeWidth">@dimen/cli_stroke_hairline</item>
+    </style>
+
+    <style name="Widget.LecturePulse.Card.Soft" parent="Widget.Material3.CardView.Filled">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainer</item>
+        <item name="cardCornerRadius">@dimen/cli_card_radius</item>
+        <item name="cardElevation">0dp</item>
+    </style>
+
+    <style name="Widget.LecturePulse.PrimaryButton" parent="Widget.Material3Expressive.Button">
+        <item name="cornerRadius">16dp</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:textAllCaps">false</item>
+        <item name="fontFamily">@font/font_heading</item>
+    </style>
+
+    <style name="Widget.LecturePulse.TonalButton" parent="Widget.Material3Expressive.Button.TonalButton">
+        <item name="cornerRadius">14dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.LecturePulse.OutlinedButton" parent="Widget.Material3Expressive.Button.OutlinedButton">
+        <item name="cornerRadius">14dp</item>
+        <item name="android:minHeight">48dp</item>
+        <item name="strokeColor">?attr/colorOutlineVariant</item>
+        <item name="android:textAllCaps">false</item>
+    </style>
+
+    <style name="Widget.LecturePulse.InputLayout" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxCornerRadiusTopStart">14dp</item>
+        <item name="boxCornerRadiusTopEnd">14dp</item>
+        <item name="boxCornerRadiusBottomStart">14dp</item>
+        <item name="boxCornerRadiusBottomEnd">14dp</item>
+        <item name="boxStrokeColor">?attr/colorOutlineVariant</item>
+        <item name="boxBackgroundColor">?attr/colorSurfaceContainerLowest</item>
+    </style>
+
+    <style name="Widget.LecturePulse.Card.Elevated" parent="Widget.Material3.CardView.Elevated">
+        <item name="cardBackgroundColor">?attr/colorSurfaceContainerLowest</item>
+        <item name="cardCornerRadius">@dimen/cli_card_radius</item>
+        <item name="cardElevation">2dp</item>
+    </style>
+
+    <style name="Widget.LecturePulse.SectionLabel" parent="TextAppearance.Material3.LabelMedium">
+        <item name="fontFamily">@font/font_heading</item>
+        <item name="android:fontFamily">@font/font_heading</item>
+        <item name="android:letterSpacing">0.08</item>
+        <item name="android:textAllCaps">true</item>
+        <item name="android:textColor">?attr/colorOnSurfaceVariant</item>
+    </style>
+</resources>

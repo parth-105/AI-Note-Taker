@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <dimen name="cli_space_2xs">2dp</dimen>
+    <dimen name="cli_space_xs">4dp</dimen>
+    <dimen name="cli_space_sm">8dp</dimen>
+    <dimen name="cli_space_md">12dp</dimen>
+    <dimen name="cli_space_lg">16dp</dimen>
+    <dimen name="cli_space_xl">20dp</dimen>
+    <dimen name="cli_space_2xl">24dp</dimen>
+    <dimen name="cli_space_3xl">32dp</dimen>
+    <dimen name="cli_card_radius">20dp</dimen>
+    <dimen name="cli_card_radius_lg">24dp</dimen>
+    <dimen name="cli_card_radius_sm">14dp</dimen>
+    <dimen name="cli_chip_radius">12dp</dimen>
+    <dimen name="cli_input_radius">14dp</dimen>
+    <dimen name="cli_button_radius">16dp</dimen>
+    <dimen name="cli_stroke_hairline">1dp</dimen>
+    <dimen name="cli_touch_min">48dp</dimen>
+    <dimen name="cli_avatar_sm">36dp</dimen>
+    <dimen name="cli_avatar_md">44dp</dimen>
+    <dimen name="cli_avatar_lg">56dp</dimen>
+    <dimen name="cli_icon_badge">40dp</dimen>
+    <dimen name="cli_icon_badge_sm">32dp</dimen>
+</resources>

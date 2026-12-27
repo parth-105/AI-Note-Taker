@@ -9,7 +9,7 @@ async function authenticate(req, res, next) {
   try {
     req.user = jwt.verify(token, config.jwtSecret);
     return next();
-  } catch (err) {
+  } catch {
     return next(new ApiError(401, 'Invalid or expired token'));
   }
 }

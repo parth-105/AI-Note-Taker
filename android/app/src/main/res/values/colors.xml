@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Warm Editorial Light Canvas -->
+    <color name="cli_surface">#F5F6FA</color>
+    <color name="cli_surface_container_lowest">#FFFFFF</color>
+    <color name="cli_surface_container_low">#F0F2F8</color>
+    <color name="cli_surface_container">#E9ECF4</color>
+    <color name="cli_surface_container_high">#E0E4EF</color>
+    <color name="cli_surface_container_highest">#D5DBE9</color>
+
+    <color name="cli_on_surface">#111827</color>
+    <color name="cli_on_surface_variant">#5B6475</color>
+    <color name="cli_outline">#C6CCD8</color>
+    <color name="cli_outline_variant">#E4E7F0</color>
+
+    <!-- Primary: Deep Electric Indigo -->
+    <color name="cli_primary">#314CE8</color>
+    <color name="cli_on_primary">#FFFFFF</color>
+    <color name="cli_primary_container">#E6EAFF</color>
+    <color name="cli_on_primary_container">#142480</color>
+
+    <!-- Secondary: Refined Slate -->
+    <color name="cli_secondary">#475569</color>
+    <color name="cli_on_secondary">#FFFFFF</color>
+    <color name="cli_secondary_container">#E9EEF5</color>
+    <color name="cli_on_secondary_container">#1E293B</color>
+
+    <!-- Hero Gradient Tokens -->
+    <color name="cli_hero_start">#2740D9</color>
+    <color name="cli_hero_end">#4F46E5</color>
+    <color name="cli_on_hero">#FFFFFF</color>
+    <color name="cli_on_hero_muted">#DCE3FF</color>
+    <color name="cli_hero_chip_bg">#33FFFFFF</color>
+
+    <!-- Semantic Classroom Signal Accents -->
+    <color name="cli_important">#B45309</color>
+    <color name="cli_important_container">#FEF3C7</color>
+    <color name="cli_question">#0284C7</color>
+    <color name="cli_question_container">#E0F2FE</color>
+    <color name="cli_confusion">#DC2626</color>
+    <color name="cli_confusion_container">#FEE2E2</color>
+    <color name="cli_example">#059669</color>
+    <color name="cli_example_container">#D1FAE5</color>
+    <color name="cli_note">#475569</color>
+    <color name="cli_note_container">#E2E8F0</color>
+
+    <color name="cli_live">#16A34A</color>
+    <color name="cli_live_container">#DCFCE7</color>
+
+    <!-- Material file type badges -->
+    <color name="cli_pdf">#DC2626</color>
+    <color name="cli_pdf_container">#FEE2E2</color>
+    <color name="cli_pptx">#EA580C</color>
+    <color name="cli_pptx_container">#FFEDD5</color>
+
+    <color name="cli_shimmer_base">#E4E7F0</color>
+    <color name="cli_shimmer_highlight">#F4F5FA</color>
+
+    <color name="cli_error">#DC2626</color>
+    <color name="cli_on_error">#FFFFFF</color>
+    <color name="cli_error_container">#FEE2E2</color>
+    <color name="cli_on_error_container">#7F1D1D</color>
+
+    <!-- Full-screen media / projector dark overlay -->
+    <color name="cli_overlay_bg">#0B0F19</color>
+    <color name="cli_overlay_fg">#F3F4F6</color>
+    <color name="cli_scrim_dark">#990B0F19</color>
+    <color name="cli_launcher_bg">#2740D9</color>
+</resources>

@@ -1,6 +1,17 @@
 import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 
+// Prevent developer .env API keys from causing live external calls during tests.
+process.env.GROQ_API_KEY = '';
+process.env.CLOUD_LLM_API_KEY = '';
+process.env.AI_ENABLED = 'false';
+process.env.CLOUDINARY_CLOUD_NAME = '';
+process.env.CLOUDINARY_API_KEY = '';
+process.env.CLOUDINARY_API_SECRET = '';
+process.env.DOCLING_ENABLED = 'false';
+process.env.DOCLING_API_URL = '';
+process.env.DOCLING_API_KEY = '';
+
 let mongo;
 
 beforeAll(async () => {

@@ -15,9 +15,11 @@ const materialSchema = new mongoose.Schema(
       pages: [{ index: Number, text: String }],
       fullText: String,
       wordCount: Number,
+      provider: String,
+      tablesCount: { type: Number, default: 0 },
     },
   },
   { timestamps: true }
 );
 
-module.exports = mongoose.model('LectureMaterial', materialSchema);
+module.exports = mongoose.models.LectureMaterial || mongoose.model('LectureMaterial', materialSchema);

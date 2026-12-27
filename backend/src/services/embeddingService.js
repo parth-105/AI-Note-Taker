@@ -1,18 +1,23 @@
-﻿const path = require('path');
+const config = require('../config');
+const { logInfo, logWarn } = require('../utils/logger');
 
 let transformersModule = null;
 const pipelineCache = new Map();
+let loggedFallback = false;
 
 async function loadTransformers() {
   if (transformersModule) return transformersModule;
   try {
     transformersModule = require('@huggingface/transformers');
     if (transformersModule.env) {
-      transformersModule.env.cacheDir = process.env.HF_CACHE_DIR
-        || path.resolve(__dirname, '../../.cache/huggingface');
+      transformersModule.env.cacheDir = config.hfCacheDir;
     }
     return transformersModule;
   } catch (err) {
+    if (!loggedFallback) {
+      loggedFallback = true;
+      logWarn('embeddings', { fallback: 'tfidf', reason: err?.message || String(err) });
+    }
     transformersModule = null;
     return null;
   }
@@ -26,8 +31,14 @@ async function getExtractor(modelName) {
   if (pipelineCache.has(modelName)) return pipelineCache.get(modelName);
   const transformers = await loadTransformers();
   if (!transformers) return null;
+  const startedAt = Date.now();
   const extractor = await transformers.pipeline('feature-extraction', modelName);
   pipelineCache.set(modelName, extractor);
+  logInfo('embeddings', {
+    provider: 'local-transformers',
+    model: modelName,
+    durationMs: Date.now() - startedAt,
+  });
   return extractor;
 }
 
@@ -36,7 +47,7 @@ async function embedTexts(texts, options = {}) {
 
   const modelName = options.model || 'Xenova/all-MiniLM-L6-v2';
   const extractor = await getExtractor(modelName);
-  if (!extractor) return null; // caller falls back to TF-IDF
+  if (!extractor) return null;
 
   const output = await extractor(texts, {
     pooling: 'mean',

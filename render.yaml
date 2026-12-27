@@ -1,0 +1,61 @@
+services:
+  - type: web
+    name: lecturepulse-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm install --omit=dev
+    startCommand: npm start
+    healthCheckPath: /health/ready
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: CORS_ORIGIN
+        value: "*"
+      - key: JWT_EXPIRES_IN
+        value: 7d
+      # Free 512 MB RAM profile: Groq handles generation, TF-IDF handles clustering/search.
+      - key: AI_ENABLED
+        value: "true"
+      - key: EMBEDDINGS_ENABLED
+        value: "false"
+      - key: LLM_ENABLED
+        value: "false"
+      - key: LLM_PROVIDER
+        value: groq
+      - key: NOTE_SYNTHESIS_ENABLED
+        value: "true"
+      - key: GROQ_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: GROQ_MODEL
+        value: openai/gpt-oss-20b
+      - key: GROQ_TIMEOUT_MS
+        value: "30000"
+      - key: GROQ_MAX_TOKENS
+        value: "2048"
+      - key: GROQ_REASONING_EFFORT
+        value: low
+      - key: GROQ_TEMPERATURE
+        value: "0.2"
+      # Dynamic IBM Docling tunnel URL is updated at runtime via the Android app or Colab.
+      - key: DOCLING_ENABLED
+        value: "true"
+      - key: DOCLING_ALLOWED_HOSTS
+        value: .trycloudflare.com
+      - key: DOCLING_TIMEOUT_MS
+        value: "90000"
+      # Secrets: set directly in the Render Dashboard (never commit real values).
+      - key: MONGODB_URI
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: GROQ_API_KEY
+        sync: false
+      - key: DOCLING_API_KEY
+        sync: false
+      - key: CLOUDINARY_CLOUD_NAME
+        sync: false
+      - key: CLOUDINARY_API_KEY
+        sync: false
+      - key: CLOUDINARY_API_SECRET
+        sync: false
