@@ -90,6 +90,9 @@ public final class AiNoteModels {
         @SerializedName("provider") public String provider;
         @SerializedName("model") public String model;
         @SerializedName("evidenceObservationCount") public int evidenceObservationCount;
+        @SerializedName("materialPagesCovered") public int materialPagesCovered;
+        @SerializedName("materialPagesTotal") public int materialPagesTotal;
+        @SerializedName("batchCount") public int batchCount;
     }
 
     public static final class SynthesizedNoteDto {

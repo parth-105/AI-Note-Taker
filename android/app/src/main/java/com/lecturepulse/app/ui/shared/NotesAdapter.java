@@ -87,7 +87,10 @@ public class NotesAdapter extends ListAdapter<AiNoteModels.SynthesizedNoteDto, N
 
             int obsCount = note.generation != null ? note.generation.evidenceObservationCount : 0;
             int clusterCount = note.evidenceClusters != null ? note.evidenceClusters.size() : 0;
-            b.tvClusterMeta.setText(obsCount + " evidence observations • " + clusterCount
+            int pagesCovered = note.generation != null ? note.generation.materialPagesCovered : 0;
+            int pagesTotal = note.generation != null ? note.generation.materialPagesTotal : 0;
+            String pagePrefix = pagesTotal > 0 ? (pagesCovered + "/" + pagesTotal + " pages • ") : "";
+            b.tvClusterMeta.setText(pagePrefix + obsCount + " obs • " + clusterCount
                     + " clusters • Notes do not prove understanding.");
             b.btnCopyNote.setOnClickListener(v -> {
                 String copyText = (note.title != null ? note.title + "\n\n" : "")

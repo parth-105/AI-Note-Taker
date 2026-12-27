@@ -19,7 +19,7 @@ const { logInfo, logWarn } = require('../utils/logger');
 const TAG_INTENT_PATTERNS = [
   ['IMPORTANT', /\b(important|key|highlight|highlighted|exam|formula|marked|critical)\b/i],
   ['QUESTION', /\b(question|questions|asked|ask|doubt|doubts|query|queries)\b/i],
-  ['CONFUSION', /\b(confus\w*|unclear|hard|difficult|stuck|struggl\w*|lost)\b/i],
+  ['CONFUSION', /\b(confus\w*|unclear|hard|difficult|stuck|struggl\w*|lost|(?:do|don'?t|does|doesn'?t|did|didn'?t)\s+not?\s*understand|don'?t\s+understand|can'?t\s+follow|cannot\s+follow|makes?\s+no\s+sense)\b/i],
   ['EXAMPLE', /\b(example|examples|demo|sample|illustration)\b/i],
   ['NOTE', /\b(notes?|summary|wrote|written)\b/i],
 ];
