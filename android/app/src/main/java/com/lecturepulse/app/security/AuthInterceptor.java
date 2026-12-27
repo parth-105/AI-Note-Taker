@@ -54,7 +54,13 @@ public final class AuthInterceptor implements Interceptor {
         }
 
         Response response = chain.proceed(requestToSend);
-        if (response.code() == 401 && !isPublicAuth && isSameOrigin && token != null && !token.isEmpty()) {
+        boolean responseFromSameOrigin = matchesOrigin(response.request().url(), originProvider.getOrigin());
+        if (response.code() == 401
+                && !isPublicAuth
+                && isSameOrigin
+                && responseFromSameOrigin
+                && token != null
+                && !token.isEmpty()) {
             expiredBus.emitExpired();
         }
         return response;

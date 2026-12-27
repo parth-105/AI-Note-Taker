@@ -97,4 +97,26 @@ public class AuthInterceptorTest {
 
         assertEquals(1, fired.get());
     }
+
+    @Test
+    public void doesNotExpireSession_onThirdParty401AfterRedirect() throws Exception {
+        AtomicInteger fired = new AtomicInteger(0);
+        bus.addListener(fired::incrementAndGet);
+
+        backend.enqueue(new MockResponse()
+                .setResponseCode(302)
+                .addHeader("Location", thirdParty.url("/raw/upload/slides.pdf").toString()));
+        thirdParty.enqueue(new MockResponse()
+                .setResponseCode(401)
+                .setBody("PDF delivery disabled"));
+
+        try (Response r = client.newCall(
+                new Request.Builder().url(backend.url("/api/lectures/123/materials/456/file")).build()
+        ).execute()) {
+            assertEquals(401, r.code());
+        }
+
+        assertEquals(0, fired.get());
+        assertNull(thirdParty.takeRequest().getHeader("Authorization"));
+    }
 }

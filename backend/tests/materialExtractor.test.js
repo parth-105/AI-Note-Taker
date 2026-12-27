@@ -1,8 +1,12 @@
-import { describe, it, expect } from 'vitest';
+import { describe, it, expect, vi, afterEach } from 'vitest';
+import { createRequire } from 'module';
 import JSZip from 'jszip';
 import request from 'supertest';
 import app from '../src/app.js';
 import { extractMaterial, extractFromPdf, extractFromPptx } from '../src/services/materialExtractor.js';
+
+const require = createRequire(import.meta.url);
+const LectureMaterial = require('../src/models/lectureMaterial.model');
 
 function createMinimalPdfBuffer(text = 'Hello PDF World') {
   const escaped = text.replace(/\\/g, '\\\\').replace(/\(/g, '\\(').replace(/\)/g, '\\)');
@@ -47,6 +51,10 @@ async function createSamplePptxBuffer() {
 }
 
 describe('materialExtractor and material endpoints', () => {
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
   it('extracts text from a minimal valid PDF using pdf-parse v2', async () => {
     const buffer = createMinimalPdfBuffer('Database Normalization BCNF');
     const result = await extractFromPdf(buffer);
@@ -140,5 +148,71 @@ describe('materialExtractor and material endpoints', () => {
       .set('Authorization', `Bearer ${faculty.body.token}`);
     expect(del.status).toBe(200);
     expect(del.body.deleted).toBe(true);
+  });
+
+  it('proxies Cloudinary material downloads, converts upstream 401 to 502, and blocks untrusted hosts', async () => {
+    const faculty = await request(app).post('/api/auth/register').send({
+      name: 'Cloud Mat Fac',
+      email: 'cmat-fac@test.com',
+      password: 'password123',
+      role: 'FACULTY',
+    });
+    const lec = (await request(app)
+      .post('/api/lectures')
+      .set('Authorization', `Bearer ${faculty.body.token}`)
+      .send({ title: 'Cloud Mat', subject: 'DS' })).body.lecture;
+
+    const denied = await LectureMaterial.create({
+      lectureId: lec._id,
+      uploaderId: faculty.body.user.id,
+      filename: 'collective-lecture/materials/mad.pdf',
+      originalName: 'Mad unit.pdf',
+      mime: 'application/pdf',
+      format: 'pdf',
+      storageUrl: 'https://res.cloudinary.com/demo/raw/upload/v1/mad.pdf',
+      extraction: { status: 'done', pages: [], wordCount: 0 },
+    });
+
+    const badHost = await LectureMaterial.create({
+      lectureId: lec._id,
+      uploaderId: faculty.body.user.id,
+      filename: 'evil.pdf',
+      originalName: 'evil.pdf',
+      mime: 'application/pdf',
+      format: 'pdf',
+      storageUrl: 'http://127.0.0.1:9999/secret.pdf',
+      extraction: { status: 'done', pages: [], wordCount: 0 },
+    });
+
+    vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+      ok: false,
+      status: 401,
+      headers: { get: () => null },
+    });
+    const errRes = await request(app)
+      .get(`/api/lectures/${lec._id}/materials/${denied._id}/file`)
+      .set('Authorization', `Bearer ${faculty.body.token}`);
+    expect(errRes.status).toBe(502);
+    expect(errRes.body.message).toContain('Cloudinary');
+
+    const pdfBytes = Buffer.from('%PDF-1.4\n%test\n');
+    vi.spyOn(global, 'fetch').mockResolvedValueOnce({
+      ok: true,
+      status: 200,
+      headers: { get: (k) => (k === 'content-type' ? 'application/pdf' : String(pdfBytes.length)) },
+      arrayBuffer: async () => pdfBytes,
+      body: null,
+    });
+    const okRes = await request(app)
+      .get(`/api/lectures/${lec._id}/materials/${denied._id}/file`)
+      .set('Authorization', `Bearer ${faculty.body.token}`);
+    expect(okRes.status).toBe(200);
+    expect(okRes.headers['x-content-type-options']).toBe('nosniff');
+    expect(okRes.headers['content-disposition']).toContain('Mad unit.pdf');
+
+    const ssrfRes = await request(app)
+      .get(`/api/lectures/${lec._id}/materials/${badHost._id}/file`)
+      .set('Authorization', `Bearer ${faculty.body.token}`);
+    expect(ssrfRes.status).toBe(502);
   });
 });

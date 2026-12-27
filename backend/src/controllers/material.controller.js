@@ -1,5 +1,6 @@
 const fs = require('fs');
 const path = require('path');
+const { Readable } = require('stream');
 const LectureMaterial = require('../models/lectureMaterial.model');
 const {
   storeMaterial,
@@ -81,6 +82,30 @@ exports.list = asyncHandler(async (req, res) => {
   res.json({ materials });
 });
 
+function isAllowedRemoteMaterialUrl(rawUrl) {
+  try {
+    const parsed = new URL(rawUrl);
+    if (parsed.protocol !== 'https:') return false;
+    const host = parsed.hostname.toLowerCase();
+    if (host === 'res.cloudinary.com' || host.endsWith('.cloudinary.com')) return true;
+    return false;
+  } catch {
+    return false;
+  }
+}
+
+function buildContentDisposition(rawName) {
+  const base = path.basename(String(rawName || 'material'));
+  const ascii = Array.from(base)
+    .map((ch) => {
+      const code = ch.charCodeAt(0);
+      return code >= 0x20 && code <= 0x7e && ch !== '"' && ch !== '\\' ? ch : '_';
+    })
+    .join('');
+  const encoded = encodeURIComponent(base).replace(/['()*]/g, (c) => `%${c.charCodeAt(0).toString(16).toUpperCase()}`);
+  return `attachment; filename="${ascii}"; filename*=UTF-8''${encoded}`;
+}
+
 exports.download = asyncHandler(async (req, res) => {
   const { lecture } = await ensureLectureAccess(req.params.id, req.user);
   assertObjectId(req.params.materialId, 'materialId');
@@ -89,7 +114,33 @@ exports.download = asyncHandler(async (req, res) => {
   if (!material) throw new ApiError(404, 'Material not found');
 
   if (material.storageUrl && /^https?:\/\//i.test(material.storageUrl)) {
-    return res.redirect(302, material.storageUrl);
+    if (!isAllowedRemoteMaterialUrl(material.storageUrl)) {
+      throw new ApiError(502, 'Unsupported remote material storage host');
+    }
+
+    const upstream = await fetch(material.storageUrl).catch((err) => {
+      throw new ApiError(502, `Could not reach file storage: ${err.message}`);
+    });
+    if (!upstream.ok) {
+      if (upstream.status === 401 || upstream.status === 403) {
+        throw new ApiError(
+          502,
+          'File storage denied PDF/document delivery. In Cloudinary Settings → Security, enable "Allow delivery of PDF and ZIP files".'
+        );
+      }
+      throw new ApiError(502, `File storage returned status ${upstream.status}`);
+    }
+
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Content-Disposition', buildContentDisposition(material.originalName || material.filename || 'material'));
+    res.setHeader('Content-Type', material.mime || upstream.headers.get('content-type') || 'application/octet-stream');
+    const contentLen = upstream.headers.get('content-length');
+    if (contentLen) res.setHeader('Content-Length', contentLen);
+    if (!upstream.body) {
+      const buf = Buffer.from(await upstream.arrayBuffer());
+      return res.status(200).send(buf);
+    }
+    return Readable.fromWeb(upstream.body).pipe(res);
   }
 
   const localPath = resolveMaterialPath(material.filename || path.basename(material.storageUrl || ''));

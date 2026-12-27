@@ -51,7 +51,8 @@ function isCloudinaryConfigured() {
 async function uploadToCloudinary(file, resourceType, folder) {
   const { cloudName, apiKey, apiSecret } = config.cloudinary;
   const timestamp = Math.floor(Date.now() / 1000);
-  const publicId = sanitizeFilename(file.originalname).replace(/\.[^.]+$/, '');
+  const sanitized = sanitizeFilename(file.originalname);
+  const publicId = resourceType === 'raw' ? sanitized : sanitized.replace(/\.[^.]+$/, '');
   const signatureBase = `folder=${folder}&public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
   const signature = crypto.createHash('sha1').update(signatureBase).digest('hex');
 
