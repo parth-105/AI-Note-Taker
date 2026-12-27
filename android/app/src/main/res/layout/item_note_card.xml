@@ -54,6 +54,18 @@
         </LinearLayout>
 
         <TextView
+            android:id="@+id/tvFallbackNotice"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="10dp"
+            android:background="@drawable/bg_rounded_8"
+            android:backgroundTint="?attr/cliColorImportantContainer"
+            android:padding="8dp"
+            android:textAppearance="?attr/textAppearanceLabelMedium"
+            android:textColor="?attr/cliColorImportant"
+            android:visibility="gone" />
+
+        <TextView
             android:id="@+id/tvNoteTitle"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"

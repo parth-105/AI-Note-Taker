@@ -528,10 +528,13 @@ async function generateAnswer(question, evidence, options = {}) {
   }
 
   let cloudError = null;
-  const preferCloud = options.preferCloud ?? (config.llmProvider === 'cloud' || config.llmProvider === 'groq');
+  const preferCloud = options.preferCloud ?? new Set(['auto', 'cloud', 'groq', 'gemini', 'cerebras']).has(config.llmProvider);
   if (preferCloud && hasCloudLlm()) {
     try {
-      const cloud = await generateCloudAnswer(question, evidence, options.cloud || {});
+      const cloud = await generateCloudAnswer(question, evidence, {
+        task,
+        ...(options.cloud || {}),
+      });
       logInfo('ai', {
         task,
         provider: cloud.provider,
@@ -550,7 +553,7 @@ async function generateAnswer(question, evidence, options = {}) {
       cloudError = String(err && err.message);
       logWarn('ai', {
         task,
-        provider: 'groq',
+        provider: 'cloud',
         fallbackTo: allowLocal ? 'local-transformers' : 'evidence-fallback',
         reason: cloudError,
       });
@@ -569,7 +572,7 @@ async function generateAnswer(question, evidence, options = {}) {
     return {
       answer: fallbackAnswer(question, evidence),
       provider: 'evidence-fallback',
-      generationError: cloudError || (hasCloudLlm() ? null : 'GROQ_API_KEY is not configured'),
+      generationError: cloudError || (hasCloudLlm() ? null : 'No cloud AI key configured (GEMINI_API_KEY / CEREBRAS_API_KEY / GROQ_API_KEY)'),
     };
   }
 

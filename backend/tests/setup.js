@@ -2,6 +2,8 @@ import { MongoMemoryServer } from 'mongodb-memory-server';
 import mongoose from 'mongoose';
 
 // Prevent developer .env API keys from causing live external calls during tests.
+process.env.GEMINI_API_KEY = '';
+process.env.CEREBRAS_API_KEY = '';
 process.env.GROQ_API_KEY = '';
 process.env.CLOUD_LLM_API_KEY = '';
 process.env.AI_ENABLED = 'false';

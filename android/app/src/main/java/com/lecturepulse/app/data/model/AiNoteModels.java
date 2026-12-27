@@ -89,6 +89,7 @@ public final class AiNoteModels {
     public static final class NoteGenerationDto {
         @SerializedName("provider") public String provider;
         @SerializedName("model") public String model;
+        @SerializedName("generationError") public String generationError;
         @SerializedName("evidenceObservationCount") public int evidenceObservationCount;
         @SerializedName("materialPagesCovered") public int materialPagesCovered;
         @SerializedName("materialPagesTotal") public int materialPagesTotal;

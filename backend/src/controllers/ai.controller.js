@@ -20,10 +20,11 @@ exports.query = asyncHandler(async (req, res) => {
   await ensureLectureAccess(lectureId, req.user);
 
   const evidence = await retrieveEvidence(lectureId, question);
+  const cloudModes = new Set(['auto', 'cloud', 'groq', 'gemini', 'cerebras']);
   const generated = await generateAnswer(question, evidence, {
     enabled: config.aiEnabled,
     allowLocal: config.llmEnabled,
-    preferCloud: config.llmProvider === 'cloud' || config.llmProvider === 'groq',
+    preferCloud: cloudModes.has(config.llmProvider),
     cloud: {
       maxTokens: config.groqMaxTokens,
       temperature: config.groqTemperature,

@@ -8,7 +8,9 @@ const { ApiError } = require('../middleware/errorHandler');
 const { syncObservationClusters } = require('./clusterService');
 const { generateAnswer, buildMaterialChunks, cleanTableTextForDisplay } = require('./answerService');
 const {
-  hasCloudLlm,
+  getConfiguredProviders,
+  getProviderConfig,
+  generateCloudSingleShotSynthesis,
   generateCloudMapBatch,
   generateCloudMasterSynthesis,
 } = require('./cloudLlmService');
@@ -19,6 +21,11 @@ const { logInfo, logWarn } = require('../utils/logger');
 
 const DEFAULT_MAX_BATCHES = 5;
 const DEFAULT_BATCH_CHARS = 5800;
+const GROQ_MAX_BATCHES = 3;
+const GROQ_BATCH_CHARS = 5500;
+const MAX_TOTAL_PACING_MS = 55000;
+const MAX_SINGLE_WAIT_MS = 22000;
+const CLOUD_PROVIDER_MODES = new Set(['auto', 'cloud', 'groq', 'gemini', 'cerebras']);
 
 function stripLeadingHeading(line) {
   return String(line || '').replace(/^\s*#{1,6}\s+/, '').trim();
@@ -48,6 +55,14 @@ function extractTopicsFromText(value) {
     .slice(0, 8);
 }
 
+function sanitizeHeadingLine(rawLine) {
+  return stripLeadingHeading(rawLine)
+    .replace(/\(\s*click for assignment\s*\)/gi, '')
+    .replace(/\s*[-–—:]\s*$/, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
 function extractMaterialHeadings(materials) {
   const headings = [];
   for (const material of materials) {
@@ -55,8 +70,8 @@ function extractMaterialHeadings(materials) {
     for (const page of material.extraction.pages || []) {
       const firstLine = String(page?.text || '')
         .split(/\r?\n/)
-        .map((line) => stripLeadingHeading(line))
-        .find((line) => line.length >= 3);
+        .map((line) => sanitizeHeadingLine(line))
+        .find((line) => line.length >= 6);
       if (firstLine) {
         headings.push(`${material.originalName || 'Material'} (p.${page.index}): ${cleanEvidenceText(firstLine, 120)}`);
       }
@@ -72,14 +87,7 @@ function formatPageRange(pages) {
   return first === last ? `p.${first}` : `p.${first}-p.${last}`;
 }
 
-/**
- * Groups ALL extracted pages across all uploaded materials into <= maxBatches balanced
- * batches staying well inside Groq's free-tier 8,000 TPM budget.
- */
-function buildMaterialBatches(materials, options = {}) {
-  const maxBatches = Math.max(1, Number(options.maxBatches) || DEFAULT_MAX_BATCHES);
-  const targetChars = Math.max(1200, Number(options.targetChars) || DEFAULT_BATCH_CHARS);
-
+function collectCleanMaterialPages(materials) {
   const allPages = [];
   for (const material of materials || []) {
     if (material?.extraction?.status !== 'done') continue;
@@ -97,6 +105,36 @@ function buildMaterialBatches(materials, options = {}) {
       });
     }
   }
+  return allPages;
+}
+
+function buildSingleShotMaterialText(materials, maxChars = 60000) {
+  const allPages = collectCleanMaterialPages(materials);
+  if (!allPages.length) {
+    return { text: '', totalPages: 0, pagesCovered: 0 };
+  }
+  const totalRaw = allPages.reduce((sum, p) => sum + p.text.length + 32, 0);
+  const perPageCap = totalRaw > maxChars
+    ? Math.max(300, Math.floor((maxChars * 0.94) / allPages.length))
+    : 6000;
+  const text = allPages
+    .map((p) => `[${p.materialName} p.${p.pageIndex}]\n${p.text.length > perPageCap ? `${p.text.slice(0, perPageCap - 3)}...` : p.text}`)
+    .join('\n\n');
+  return {
+    text,
+    totalPages: allPages.length,
+    pagesCovered: allPages.length,
+  };
+}
+
+/**
+ * Groups ALL extracted pages across all uploaded materials into <= maxBatches balanced
+ * batches staying well inside the target provider's TPM budget.
+ */
+function buildMaterialBatches(materials, options = {}) {
+  const maxBatches = Math.max(1, Number(options.maxBatches) || DEFAULT_MAX_BATCHES);
+  const targetChars = Math.max(1200, Number(options.targetChars) || DEFAULT_BATCH_CHARS);
+  const allPages = collectCleanMaterialPages(materials);
 
   if (!allPages.length) {
     return { batches: [], totalPages: 0 };
@@ -114,7 +152,6 @@ function buildMaterialBatches(materials, options = {}) {
     entry: `[${p.materialName} p.${p.pageIndex}]\n${p.text.length > perPageCap ? `${p.text.slice(0, perPageCap - 3)}...` : p.text}`,
   }));
 
-  // Partition sequentially into desiredBatches balanced groups so every page p.1..p.N is covered.
   const batches = [];
   const totalTrimmedChars = trimmedPages.reduce((sum, p) => sum + p.entry.length + 2, 0);
   const batchTarget = Math.ceil(totalTrimmedChars / desiredBatches);
@@ -159,8 +196,33 @@ function waitMs(ms) {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+function computeBoundedWait(requestedMs, budgetState) {
+  const remaining = Math.max(0, MAX_TOTAL_PACING_MS - budgetState.waitedMs);
+  if (remaining <= 0) return 0;
+  const clamped = Math.min(MAX_SINGLE_WAIT_MS, remaining, Math.max(0, Math.round(requestedMs || 0)));
+  budgetState.waitedMs += clamped;
+  return clamped;
+}
+
+async function withSingleRateLimitRetry(fn, budgetState) {
+  try {
+    return await fn();
+  } catch (err) {
+    if (err?.status !== 429) throw err;
+    const rawWait = err.retryAfterMs || err.resetTokensMs || 15000;
+    const delay = computeBoundedWait(rawWait, budgetState);
+    if (delay <= 0 && process.env.NODE_ENV !== 'test') throw err;
+    await waitMs(delay);
+    return fn();
+  }
+}
+
 async function runBudgetedMapReduce(question, batches, evidence, options = {}) {
   const startedAt = Date.now();
+  const providerName = options.provider || 'groq';
+  const providerCfg = getProviderConfig(providerName);
+  const mapMaxTokens = options.mapMaxTokens || (providerName === 'groq' ? 1200 : 1500);
+  const budgetState = { waitedMs: 0 };
   const batchSummaries = [];
   let pagesCovered = 0;
 
@@ -174,31 +236,41 @@ async function runBudgetedMapReduce(question, batches, evidence, options = {}) {
     for (let i = 0; i < batches.length; i += 1) {
       const batch = batches[i];
       try {
-        const mapped = await generateCloudMapBatch(batch.text, {
-          materialName: batch.materialName,
-          pageRange: batch.pageRange,
-        }, {
-          temperature: config.groqTemperature,
-          maxTokens: 1500,
-        });
+        const mapped = await withSingleRateLimitRetry(
+          () => generateCloudMapBatch(batch.text, {
+            materialName: batch.materialName,
+            pageRange: batch.pageRange,
+          }, {
+            provider: providerName,
+            temperature: config.groqTemperature,
+            maxTokens: mapMaxTokens,
+          }),
+          budgetState
+        );
         batchSummaries.push({
           pageRange: batch.pageRange,
           summary: mapped.content,
         });
         pagesCovered += batch.pageCount;
 
-        // Pace requests safely on Groq's 8,000 TPM free tier when remaining budget drops low.
-        if (i < batches.length - 1 && mapped.remainingTokens !== null && mapped.remainingTokens < 2400) {
-          await waitMs(4500);
+        if (
+          providerName === 'groq'
+          && i < batches.length - 1
+          && mapped.remainingTokens !== null
+          && mapped.remainingTokens < 2600
+        ) {
+          const delay = computeBoundedWait(Math.max(4500, mapped.resetTokensMs || 18000), budgetState);
+          await waitMs(delay);
         }
       } catch (err) {
         logWarn('ai', {
           task: 'note-map',
+          provider: providerName,
           batch: i + 1,
           pageRange: batch.pageRange,
+          status: err?.status || undefined,
           reason: String(err?.message || err),
         });
-        // Preserve heading/excerpt fallback for this batch instead of dropping its pages silently.
         batchSummaries.push({
           pageRange: batch.pageRange,
           summary: batch.text.slice(0, 900),
@@ -208,11 +280,15 @@ async function runBudgetedMapReduce(question, batches, evidence, options = {}) {
     }
   }
 
-  const masterMaxTokens = options.maxTokens || Math.max(4096, config.groqMaxTokens);
-  const reduced = await generateCloudMasterSynthesis(question, batchSummaries, evidence, {
-    maxTokens: masterMaxTokens,
-    temperature: config.groqTemperature,
-  });
+  const masterMaxTokens = options.maxTokens || Math.max(4096, providerCfg.maxTokens || 4096);
+  const reduced = await withSingleRateLimitRetry(
+    () => generateCloudMasterSynthesis(question, batchSummaries, evidence, {
+      provider: providerName,
+      maxTokens: masterMaxTokens,
+      temperature: config.groqTemperature,
+    }),
+    budgetState
+  );
 
   logInfo('ai', {
     task: 'note-synthesis',
@@ -220,6 +296,7 @@ async function runBudgetedMapReduce(question, batches, evidence, options = {}) {
     model: reduced.model,
     batches: batches.length,
     pagesCovered,
+    waitedMs: budgetState.waitedMs,
     durationMs: Date.now() - startedAt,
   });
 
@@ -228,6 +305,72 @@ async function runBudgetedMapReduce(question, batches, evidence, options = {}) {
     generationError: null,
     pagesCovered,
     batchCount: batches.length,
+  };
+}
+
+async function runCloudSynthesisChain(question, materials, evidenceForLlm, options = {}) {
+  const providerOrder = getConfiguredProviders('synthesis');
+  const errors = [];
+
+  for (let i = 0; i < providerOrder.length; i += 1) {
+    const providerName = providerOrder[i];
+    const startedAt = Date.now();
+    try {
+      if (providerName === 'gemini') {
+        const singleShot = buildSingleShotMaterialText(materials, 60000);
+        const masterMax = options.maxTokens || Math.max(4096, config.geminiMaxTokens);
+        const res = await generateCloudSingleShotSynthesis(question, singleShot.text, evidenceForLlm, {
+          provider: 'gemini',
+          maxTokens: masterMax,
+          temperature: config.groqTemperature,
+        });
+        logInfo('ai', {
+          task: 'note-synthesis',
+          provider: res.provider,
+          model: res.model,
+          mode: 'single-shot',
+          pagesCovered: singleShot.pagesCovered,
+          durationMs: Date.now() - startedAt,
+        });
+        return {
+          generated: {
+            ...res,
+            generationError: null,
+            pagesCovered: singleShot.pagesCovered,
+            batchCount: singleShot.totalPages ? 1 : 0,
+          },
+          cloudError: null,
+        };
+      }
+
+      const batchOpts = providerName === 'groq'
+        ? { maxBatches: GROQ_MAX_BATCHES, targetChars: GROQ_BATCH_CHARS }
+        : { maxBatches: DEFAULT_MAX_BATCHES, targetChars: 7500 };
+      const { batches } = buildMaterialBatches(materials, batchOpts);
+      const res = await runBudgetedMapReduce(question, batches, evidenceForLlm, {
+        ...options,
+        provider: providerName,
+      });
+      return { generated: res, cloudError: null };
+    } catch (err) {
+      const statusLabel = err?.status ? `HTTP ${err.status}` : 'ERR';
+      const detail = String(err?.message || err).slice(0, 140);
+      errors.push(`${providerName} (${statusLabel}): ${detail}`);
+      logWarn('ai', {
+        task: 'note-synthesis',
+        provider: providerName,
+        status: err?.status || undefined,
+        fallbackTo: i < providerOrder.length - 1
+          ? providerOrder[i + 1]
+          : (config.llmEnabled ? 'local-transformers' : 'evidence-fallback'),
+        reason: detail,
+      });
+    }
+  }
+
+  return {
+    generated: null,
+    cloudError: errors.length ? errors.join(' | ').slice(0, 320) : null,
   };
 }
 
@@ -296,7 +439,7 @@ async function buildCollectiveNote(lectureId, options = {}) {
   }
 
   const materialHeadings = extractMaterialHeadings(materials);
-  const { batches, totalPages } = buildMaterialBatches(materials);
+  const { totalPages } = buildMaterialBatches(materials);
   const fallbackChunks = buildMaterialChunks(materials).slice(0, 12);
 
   const coveredTopics = uniqueByContent([
@@ -322,23 +465,18 @@ async function buildCollectiveNote(lectureId, options = {}) {
     insights,
   };
 
+  const configuredProviders = getConfiguredProviders('synthesis');
   const canUseCloud = config.aiEnabled
     && config.noteSynthesisEnabled
-    && (config.llmProvider === 'cloud' || config.llmProvider === 'groq')
-    && hasCloudLlm();
+    && CLOUD_PROVIDER_MODES.has(config.llmProvider)
+    && configuredProviders.length > 0;
 
-  let generated;
+  let generated = null;
+  let cloudError = null;
   if (canUseCloud) {
-    try {
-      generated = await runBudgetedMapReduce(question, batches, evidenceForLlm, options);
-    } catch (err) {
-      logWarn('ai', {
-        task: 'note-synthesis',
-        provider: 'groq',
-        fallbackTo: config.llmEnabled ? 'local-transformers' : 'evidence-fallback',
-        reason: String(err?.message || err),
-      });
-    }
+    const chain = await runCloudSynthesisChain(question, materials, evidenceForLlm, options);
+    generated = chain.generated;
+    cloudError = chain.cloudError;
   }
 
   if (!generated) {
@@ -350,6 +488,10 @@ async function buildCollectiveNote(lectureId, options = {}) {
       maxTokens: options.maxTokens || 320,
     });
   }
+
+  const finalError = generated.provider === 'evidence-fallback'
+    ? (cloudError || generated.generationError || null)
+    : null;
 
   const note = await SynthesizedNote.create({
     lectureId,
@@ -370,6 +512,7 @@ async function buildCollectiveNote(lectureId, options = {}) {
     generation: {
       provider: generated.provider,
       model: generated.model,
+      generationError: finalError,
       evidenceObservationCount: clusteredObservations.length,
       materialPagesCovered: generated.pagesCovered || 0,
       materialPagesTotal: totalPages,
@@ -386,4 +529,6 @@ async function buildCollectiveNote(lectureId, options = {}) {
 module.exports = {
   buildCollectiveNote,
   buildMaterialBatches,
+  buildSingleShotMaterialText,
+  sanitizeHeadingLine,
 };

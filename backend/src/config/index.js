@@ -48,7 +48,45 @@ const config = {
     return process.env.EMBEDDINGS_ENABLED !== 'false';
   },
   get llmProvider() {
-    return (process.env.LLM_PROVIDER || 'groq').trim().toLowerCase();
+    return (process.env.LLM_PROVIDER || 'auto').trim().toLowerCase();
+  },
+  get geminiApiKey() {
+    return (process.env.GEMINI_API_KEY || '').trim();
+  },
+  get geminiBaseUrl() {
+    return (process.env.GEMINI_BASE_URL || 'https://generativelanguage.googleapis.com/v1beta/openai')
+      .trim()
+      .replace(/\/$/, '');
+  },
+  get geminiModel() {
+    return (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+  },
+  get geminiTimeoutMs() {
+    const val = Number(process.env.GEMINI_TIMEOUT_MS || 60000);
+    return Number.isFinite(val) && val > 0 ? val : 60000;
+  },
+  get geminiMaxTokens() {
+    const val = process.env.GEMINI_MAX_TOKENS ? Number(process.env.GEMINI_MAX_TOKENS) : 4096;
+    return Number.isFinite(val) && val > 0 ? Math.floor(val) : 4096;
+  },
+  get cerebrasApiKey() {
+    return (process.env.CEREBRAS_API_KEY || '').trim();
+  },
+  get cerebrasBaseUrl() {
+    return (process.env.CEREBRAS_BASE_URL || 'https://api.cerebras.ai/v1')
+      .trim()
+      .replace(/\/$/, '');
+  },
+  get cerebrasModel() {
+    return (process.env.CEREBRAS_MODEL || 'gpt-oss-120b').trim();
+  },
+  get cerebrasTimeoutMs() {
+    const val = Number(process.env.CEREBRAS_TIMEOUT_MS || 30000);
+    return Number.isFinite(val) && val > 0 ? val : 30000;
+  },
+  get cerebrasMaxTokens() {
+    const val = process.env.CEREBRAS_MAX_TOKENS ? Number(process.env.CEREBRAS_MAX_TOKENS) : 4096;
+    return Number.isFinite(val) && val > 0 ? Math.floor(val) : 4096;
   },
   get groqApiKey() {
     return (process.env.GROQ_API_KEY || process.env.CLOUD_LLM_API_KEY || '').trim();

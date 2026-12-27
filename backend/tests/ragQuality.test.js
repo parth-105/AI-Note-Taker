@@ -105,7 +105,7 @@ describe('RAG quality: Groq gate on Render, stopwords, stemming, and table clean
     });
     const fallback = await generateAnswer('Does file modules was important?', evidence);
     expect(fallback.provider).toBe('evidence-fallback');
-    expect(fallback.generationError).toBe('rate limit hit');
+    expect(fallback.generationError).toContain('groq (HTTP 429): rate limit hit');
     expect(fallback.answer).toContain('File method');
   });
 

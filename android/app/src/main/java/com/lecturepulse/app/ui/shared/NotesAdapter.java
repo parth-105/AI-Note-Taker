@@ -39,7 +39,9 @@ public class NotesAdapter extends ListAdapter<AiNoteModels.SynthesizedNoteDto, N
                 @Override
                 public boolean areContentsTheSame(@NonNull AiNoteModels.SynthesizedNoteDto a,
                                                   @NonNull AiNoteModels.SynthesizedNoteDto b) {
-                    return Objects.equals(a.summary, b.summary);
+                    String errA = a.generation != null ? a.generation.generationError : null;
+                    String errB = b.generation != null ? b.generation.generationError : null;
+                    return Objects.equals(a.summary, b.summary) && Objects.equals(errA, errB);
                 }
             };
 
@@ -67,6 +69,13 @@ public class NotesAdapter extends ListAdapter<AiNoteModels.SynthesizedNoteDto, N
                     ? note.generation.provider : "evidence-fallback";
             String model = note.generation != null ? note.generation.model : null;
             BadgeHelper.applyProviderBadge(b.tvProvider, provider, model);
+            String genError = note.generation != null ? note.generation.generationError : null;
+            if ("evidence-fallback".equalsIgnoreCase(provider) && genError != null && !genError.trim().isEmpty()) {
+                b.tvFallbackNotice.setVisibility(View.VISIBLE);
+                b.tvFallbackNotice.setText("Cloud AI fallback: " + genError.trim());
+            } else {
+                b.tvFallbackNotice.setVisibility(View.GONE);
+            }
             b.tvDate.setText(TimeFormatter.formatShortDate(note.createdAt));
             b.tvNoteTitle.setText(note.title != null ? note.title : "Collective Class Note");
             MarkdownRenderer.render(b.tvSummary, note.summary != null ? note.summary : "");

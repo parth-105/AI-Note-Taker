@@ -149,7 +149,15 @@ public final class BadgeHelper {
         String label;
         int fgAttr;
         int bgAttr;
-        if ("groq".equalsIgnoreCase(provider)) {
+        if ("gemini".equalsIgnoreCase(provider)) {
+            label = model != null && !model.isEmpty() ? "Gemini • " + shortModel(model) : "Gemini Cloud";
+            fgAttr = androidx.appcompat.R.attr.colorPrimary;
+            bgAttr = com.google.android.material.R.attr.colorPrimaryContainer;
+        } else if ("cerebras".equalsIgnoreCase(provider)) {
+            label = model != null && !model.isEmpty() ? "Cerebras • " + shortModel(model) : "Cerebras Cloud";
+            fgAttr = R.attr.cliColorQuestion;
+            bgAttr = R.attr.cliColorQuestionContainer;
+        } else if ("groq".equalsIgnoreCase(provider)) {
             label = model != null && !model.isEmpty() ? "Groq • " + shortModel(model) : "Groq Cloud";
             fgAttr = androidx.appcompat.R.attr.colorPrimary;
             bgAttr = com.google.android.material.R.attr.colorPrimaryContainer;

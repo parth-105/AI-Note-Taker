@@ -22,6 +22,7 @@ const synthesizedNoteSchema = new mongoose.Schema(
     generation: {
       provider: { type: String, default: 'evidence-fallback' },
       model: String,
+      generationError: { type: String, default: null },
       evidenceObservationCount: { type: Number, default: 0 },
       materialPagesCovered: { type: Number, default: 0 },
       materialPagesTotal: { type: Number, default: 0 },
