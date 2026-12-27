@@ -60,6 +60,7 @@ public class AiAssistantFragment extends Fragment {
         binding.chipPrompt1.setOnClickListener(v -> usePrompt("What topics are confusing right now?"));
         binding.chipPrompt2.setOnClickListener(v -> usePrompt("Summarize the uploaded slides"));
         binding.chipPrompt3.setOnClickListener(v -> usePrompt("List repeated student questions"));
+        binding.chipPrompt4.setOnClickListener(v -> usePrompt("What did classmates mark as important?"));
         binding.btnAsk.setOnClickListener(v -> ask());
         binding.btnCopyAnswer.setOnClickListener(v -> {
             if (lastAnswerRaw.isEmpty()) return;
@@ -113,6 +114,12 @@ public class AiAssistantFragment extends Fragment {
                 binding.tvProviderBadge,
                 data.provider != null ? data.provider : "evidence-fallback",
                 data.model);
+        if ("evidence-fallback".equals(data.provider) && data.generationError != null && !data.generationError.trim().isEmpty()) {
+            binding.tvFallbackNotice.setText("Cloud AI unavailable — showing cleaned lecture evidence (" + data.generationError.trim() + ")");
+            binding.tvFallbackNotice.setVisibility(View.VISIBLE);
+        } else {
+            binding.tvFallbackNotice.setVisibility(View.GONE);
+        }
         lastAnswerRaw = data.answer != null ? data.answer : "No answer returned.";
         MarkdownRenderer.render(binding.tvAnswer, lastAnswerRaw);
 
@@ -153,7 +160,22 @@ public class AiAssistantFragment extends Fragment {
         eb.ivEvIcon.setBackgroundTintList(ColorStateList.valueOf(bg));
         eb.tvEvHeader.setText(header);
         eb.tvEvScore.setText(String.format(Locale.US, "%.2f", score));
-        eb.tvEvBody.setText(body);
+        String cleaned = body != null ? body.trim() : "";
+        eb.tvEvBody.setText(cleaned);
+        boolean isLong = cleaned.length() > 180 || cleaned.split("\n", -1).length > 4;
+        if (isLong) {
+            eb.tvEvBody.setMaxLines(4);
+            eb.tvEvToggle.setVisibility(View.VISIBLE);
+            eb.tvEvToggle.setText("Show more");
+            eb.getRoot().setOnClickListener(v -> {
+                boolean collapsed = eb.tvEvBody.getMaxLines() <= 4;
+                eb.tvEvBody.setMaxLines(collapsed ? Integer.MAX_VALUE : 4);
+                eb.tvEvToggle.setText(collapsed ? "Show less" : "Show more");
+            });
+        } else {
+            eb.tvEvBody.setMaxLines(Integer.MAX_VALUE);
+            eb.tvEvToggle.setVisibility(View.GONE);
+        }
         binding.evidenceContainer.addView(eb.getRoot());
     }
 

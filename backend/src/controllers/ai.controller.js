@@ -21,7 +21,8 @@ exports.query = asyncHandler(async (req, res) => {
 
   const evidence = await retrieveEvidence(lectureId, question);
   const generated = await generateAnswer(question, evidence, {
-    enabled: config.aiEnabled && config.llmEnabled,
+    enabled: config.aiEnabled,
+    allowLocal: config.llmEnabled,
     preferCloud: config.llmProvider === 'cloud' || config.llmProvider === 'groq',
     cloud: {
       maxTokens: config.groqMaxTokens,

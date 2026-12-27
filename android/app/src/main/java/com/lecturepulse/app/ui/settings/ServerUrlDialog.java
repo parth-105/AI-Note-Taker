@@ -7,6 +7,7 @@ import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.lecturepulse.app.BuildConfig;
 import com.lecturepulse.app.LecturePulseApp;
 import com.lecturepulse.app.core.AppPreferences;
 import com.lecturepulse.app.core.Validators;
@@ -30,8 +31,7 @@ public final class ServerUrlDialog {
                 .setView(binding.getRoot())
                 .setNegativeButton("Cancel", null)
                 .setNeutralButton("Reset Default", (d, w) -> {
-                    String def = "http://10.0.2.2:4000";
-                    app.applyServerUrlChange(def);
+                    app.applyServerUrlChange(BuildConfig.API_BASE_URL);
                     if (callback != null) callback.onUpdated(app.getPreferences().getServerOrigin());
                 })
                 .setPositiveButton("Save", (d, w) -> {

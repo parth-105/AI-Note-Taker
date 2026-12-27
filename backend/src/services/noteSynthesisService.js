@@ -5,7 +5,7 @@ const SynthesizedNote = require('../models/synthesizedNote.model');
 const config = require('../config');
 const { ApiError } = require('../middleware/errorHandler');
 const { syncObservationClusters } = require('./clusterService');
-const { generateAnswer, buildMaterialChunks } = require('./answerService');
+const { generateAnswer, buildMaterialChunks, cleanTableTextForDisplay } = require('./answerService');
 const { tokenize } = require('./tfidf');
 const { effectiveObsType, observationText } = require('../utils/observationType');
 const { withLectureLock } = require('../utils/lectureLock');
@@ -15,7 +15,7 @@ function stripLeadingHeading(line) {
 }
 
 function cleanEvidenceText(text, maxLength = 220) {
-  const value = stripLeadingHeading(String(text || '').replace(/\s+/g, ' ').trim());
+  const value = stripLeadingHeading(cleanTableTextForDisplay(text).replace(/\s+/g, ' ').trim());
   return value.length > maxLength ? `${value.slice(0, maxLength - 1)}...` : value;
 }
 
@@ -146,7 +146,8 @@ async function buildCollectiveNote(lectureId, options = {}) {
 
   const generated = await generateAnswer(question, evidenceForLlm, {
     task: 'note-synthesis',
-    enabled: config.aiEnabled && config.llmEnabled && config.noteSynthesisEnabled,
+    enabled: config.aiEnabled && config.noteSynthesisEnabled,
+    allowLocal: config.llmEnabled,
     preferCloud: config.llmProvider === 'cloud' || config.llmProvider === 'groq',
     cloud: {
       maxTokens: options.maxTokens || config.groqMaxTokens,

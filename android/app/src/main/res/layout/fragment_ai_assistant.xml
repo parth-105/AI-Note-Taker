@@ -87,10 +87,21 @@
                 style="@style/Widget.Material3.Chip.Assist"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
+                android:layout_marginEnd="6dp"
                 android:text="List repeated student questions"
                 app:chipIcon="@drawable/ic_help_circle"
                 app:chipIconSize="15dp"
                 app:chipIconTint="?attr/cliColorQuestion" />
+
+            <com.google.android.material.chip.Chip
+                android:id="@+id/chipPrompt4"
+                style="@style/Widget.Material3.Chip.Assist"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="What was marked important?"
+                app:chipIcon="@drawable/ic_bookmark"
+                app:chipIconSize="15dp"
+                app:chipIconTint="?attr/cliColorImportant" />
         </com.google.android.flexbox.FlexboxLayout>
 
         <!-- Input Box -->
@@ -218,6 +229,18 @@
                         app:icon="@drawable/ic_copy"
                         app:iconSize="16dp" />
                 </LinearLayout>
+
+                <TextView
+                    android:id="@+id/tvFallbackNotice"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="10dp"
+                    android:background="@drawable/bg_rounded_8"
+                    android:backgroundTint="?attr/cliColorImportantContainer"
+                    android:padding="8dp"
+                    android:textAppearance="?attr/textAppearanceLabelMedium"
+                    android:textColor="?attr/cliColorImportant"
+                    android:visibility="gone" />
 
                 <TextView
                     android:id="@+id/tvAnswer"

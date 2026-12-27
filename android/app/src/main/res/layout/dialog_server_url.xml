@@ -36,7 +36,7 @@
         android:layout_height="wrap_content"
         android:layout_marginTop="8dp"
         android:lineSpacingExtra="2dp"
-        android:text="Use http://10.0.2.2:4000 for Emulator or your PC LAN IP (e.g. http://192.168.1.10:4000) for physical devices."
+        android:text="Default is the hosted Render backend (https://lecturepulse-backend.onrender.com). For local dev use http://10.0.2.2:4000 (Emulator) or your PC LAN IP."
         android:textAppearance="?attr/textAppearanceBodyMedium"
         android:textColor="?attr/colorOnSurfaceVariant" />
 
